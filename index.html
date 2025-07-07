@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MentalMatch - Professor IA ao Vivo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Ingredientes Mágicos do PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1a2942">
+    <link rel="apple-touch-icon" href="https://storage.googleapis.com/gemini-prod/images/23312013-1d0c-483c-965a-2e3828a2a469">
+
+    <style>
+        :root {
+            --gradient-start: #0f172a; /* slate-900 */
+            --gradient-end: #1e293b; /* slate-800 */
+            --chalk-font: 'Kalam', cursive;
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .blackboard {
+            background-color: #1a2942;
+            border: 12px solid #634133;
+            border-radius: 1rem;
+            font-family: var(--chalk-font);
+            color: #e2e8f0;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4), inset 0 0 15px rgba(0,0,0,0.6);
+            position: relative;
+            padding: 1.5rem;
+            min-height: 400px;
+        }
+        .chalk-text { text-shadow: 1px 1px 1px rgba(0,0,0,0.5); }
+        .loader {
+            width: 24px; height: 24px; border: 3px solid #FFF;
+            border-bottom-color: transparent; border-radius: 50%;
+            display: inline-block; box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+        @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none;  scrollbar-width: none; }
+        .professor-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid #fde047;
+            flex-shrink: 0;
+            object-fit: cover;
+        }
+        .main-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 4px solid #facc15; /* yellow-400 */
+            box-shadow: 0 0 20px #facc15;
+        }
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.7);
+            animation: typing-pulse 1.4s infinite both;
+        }
+        @keyframes typing-pulse {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0.2; transform: scale(0.8); }
+        }
+    </style>
+</head>
+<body class="text-white">
+
+    <div class="w-full max-w-4xl mx-auto flex flex-col lg:flex-row gap-6 p-4 h-screen">
+        
+        <!-- Lousa Inteligente -->
+        <div class="flex-grow lg:w-2/3 flex flex-col">
+            <div id="blackboard-section" class="blackboard flex-grow flex flex-col items-center justify-center">
+                <div id="blackboard-content" class="chalk-text w-full">
+                    <div class="text-center">
+                        <img src="https://storage.googleapis.com/gemini-prod/images/23312013-1d0c-483c-965a-2e3828a2a469" alt="Professor MentalMatch" class="main-avatar mx-auto mb-4">
+                        <h2 class="text-2xl font-bold">Sua Aula Particular Começou!</h2>
+                        <p class="mt-2 text-lg">Me envie um cálculo, uma dúvida ou uma foto do seu caderno. Estou pronto para te ensinar!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat / Interação -->
+        <div class="lg:w-1/3 flex flex-col h-full">
+            <div class="glass-card rounded-2xl p-4 flex-grow flex flex-col">
+                <h2 class="text-xl font-bold mb-4 text-center border-b border-white/20 pb-2">Converse com o Professor</h2>
+                <div id="chat-history" class="flex-grow space-y-4 overflow-y-auto no-scrollbar pr-2">
+                     <div class="flex items-start gap-3">
+                        <img src="https://storage.googleapis.com/gemini-prod/images/23312013-1d0c-483c-965a-2e3828a2a469" alt="Professor" class="professor-avatar">
+                        <div class="bg-blue-800/50 rounded-lg p-3 max-w-xs">
+                            <p class="text-sm">Olá! Sou o MentalMatch, seu professor particular. Qual cálculo vamos desvendar hoje?</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="image-preview-container" class="mt-2"></div>
+                <form id="chat-form" class="mt-4 flex items-center gap-2">
+                    <input type="file" id="image-upload" class="hidden" accept="image/*">
+                    <button type="button" id="upload-button" class="p-2 bg-teal-500 rounded-full hover:bg-teal-600 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                    </button>
+                    <input type="text" id="user-input" class="flex-grow bg-white/10 rounded-full py-2 px-4 focus:outline-none focus:ring-2 focus:ring-yellow-400" placeholder="Digite seu cálculo aqui...">
+                    <button type="submit" id="send-button" class="p-2 bg-yellow-400 rounded-full hover:bg-yellow-500 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-900"><line x1="22" x2="11" y1="2" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatHistory = document.getElementById('chat-history');
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+        const uploadButton = document.getElementById('upload-button');
+        const imageUpload = document.getElementById('image-upload');
+        const imagePreviewContainer = document.getElementById('image-preview-container');
+        const blackboardContent = document.getElementById('blackboard-content');
+        const sendButton = document.getElementById('send-button');
+
+        let uploadedImageBase64 = null;
+
+        async function handleUserInput(e) {
+            e.preventDefault();
+            const userText = userInput.value.trim();
+            if (!userText && !uploadedImageBase64) return;
+
+            if(userText) {
+                displayMessage(userText, 'user');
+            }
+            if(uploadedImageBase64) {
+                 displayMessage(`<img src="${uploadedImageBase64}" class="max-w-xs rounded-lg">`, 'user');
+            }
+
+            userInput.value = '';
+            imagePreviewContainer.innerHTML = '';
+            
+            const prompt = createPrompt(userText);
+            const imageToSend = uploadedImageBase64;
+            uploadedImageBase64 = null;
+            
+            const loaderId = `loader-${Date.now()}`;
+            displayMessage(`<div class="typing-indicator"><span></span><span></span><span></span></div>`, 'ai', loaderId);
+            
+            await callGemini(prompt, imageToSend, loaderId);
+        }
+
+        function createPrompt(text) {
+            if (uploadedImageBase64) {
+                return `Aja como "MentalMatch", um professor de matemática carismático e simples. O aluno enviou esta imagem de um cálculo. Primeiro, identifique o cálculo. Depois, se houver um erro, aponte-o de forma amigável. Por fim, ensine passo a passo o método de cálculo mental correto para resolvê-lo. O texto adicional do aluno foi: "${text}". Formate sua resposta como HTML para ser exibida em uma lousa digital, usando a classe 'chalk-text' para os textos e 'font-mono' para os cálculos. Use nomes simples para os truques, como "Multiplicando Números Próximos de 100" em vez de nomes técnicos.`;
+            }
+            return `Aja como "MentalMatch", um professor de matemática carismático e simples. O aluno pediu para resolver ou explicar o seguinte: "${text}". Identifique o tipo de cálculo e ensine passo a passo o melhor truque para resolvê-lo. Seja visual e didático. Formate sua resposta como HTML para ser exibida em uma lousa digital, usando a classe 'chalk-text' para os textos e 'font-mono' para os cálculos. Use nomes simples para os truques.`;
+        }
+
+        async function callGemini(prompt, base64Data = null, loaderId) {
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+            
+            let parts = [{ text: prompt }];
+            if (base64Data) {
+                parts.push({
+                    inlineData: {
+                        mimeType: "image/jpeg",
+                        data: base64Data.split(',')[1]
+                    }
+                });
+            }
+
+            const payload = { contents: [{ role: "user", parts: parts }] };
+            const loaderMessage = document.getElementById(loaderId);
+
+            try {
+                const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                
+                if (loaderMessage && loaderMessage.parentNode === chatHistory) {
+                    chatHistory.removeChild(loaderMessage);
+                }
+
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const result = await response.json();
+                
+                if (result.candidates && result.candidates[0].content && result.candidates[0].content.parts) {
+                    const text = result.candidates[0].content.parts[0].text;
+                    blackboardContent.innerHTML = text;
+                    displayMessage("Entendido! Preparei uma explicação para você na lousa. Dê uma olhada.", 'ai');
+                } else {
+                    displayMessage("Hmm, não consegui processar isso. Poderia tentar de outra forma?", 'ai');
+                    blackboardContent.innerHTML = `<p class="chalk-text text-lg">Não consegui entender seu pedido. Tente ser mais específico, por exemplo: "como calcular 98 x 97?"</p>`;
+                }
+            } catch (error) {
+                console.error("Erro na chamada da API Gemini:", error);
+                if (loaderMessage && loaderMessage.parentNode === chatHistory) {
+                    chatHistory.removeChild(loaderMessage);
+                }
+                displayMessage(`Ocorreu um erro ao tentar me conectar com a nuvem de conhecimento: ${error.message}`, 'ai');
+            }
+        }
+
+        function displayMessage(content, sender, messageId = null) {
+            const messageWrapper = document.createElement('div');
+            if (messageId) {
+                messageWrapper.id = messageId;
+            }
+            const messageBubble = document.createElement('div');
+            
+            if (sender === 'user') {
+                messageWrapper.className = 'flex justify-end';
+                messageBubble.className = 'bg-yellow-500/80 rounded-lg p-3 max-w-xs text-gray-900';
+            } else {
+                messageWrapper.className = 'flex items-start gap-3';
+                const avatar = document.createElement('img');
+                avatar.src = 'https://storage.googleapis.com/gemini-prod/images/23312013-1d0c-483c-965a-2e3828a2a469';
+                avatar.alt = 'Professor';
+                avatar.className = 'professor-avatar';
+                messageWrapper.appendChild(avatar);
+                messageBubble.className = 'bg-blue-800/50 rounded-lg p-3 max-w-xs';
+            }
+
+            messageBubble.innerHTML = `<div class="text-sm">${content}</div>`;
+            messageWrapper.appendChild(messageBubble);
+            chatHistory.appendChild(messageWrapper);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+        
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                uploadedImageBase64 = e.target.result;
+                imagePreviewContainer.innerHTML = `<img src="${uploadedImageBase64}" class="max-h-24 rounded-lg mx-auto mb-2">`;
+                userInput.placeholder = "Adicione uma descrição para a imagem...";
+            };
+            reader.readAsDataURL(file);
+        }
+
+        chatForm.addEventListener('submit', handleUserInput);
+        uploadButton.addEventListener('click', () => imageUpload.click());
+        imageUpload.addEventListener('change', handleImageUpload);
+
+        // Script para registrar o Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js').then(registration => {
+                    console.log('ServiceWorker registrado com sucesso: ', registration.scope);
+                }, err => {
+                    console.log('Falha no registro do ServiceWorker: ', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
