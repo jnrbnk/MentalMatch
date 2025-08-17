@@ -1,0 +1,37 @@
+[gd_scene load_steps=7 format=3 uid="uid://b1h8f1g2q4x6a"]
+
+[ext_resource type="PackedScene" uid="uid://c63c6q34j3u4x" path="res://mimo.tscn" id="1_abcde"]
+[ext_resource type="Script" path="res://camera_controller.gd" id="2_vwxyz"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fghij"]
+size = Vector3(40, 1, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_klmno"]
+size = Vector3(40, 1, 10)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pqrst"]
+albedo_color = Color(0.4, 0.6, 0.3, 1)
+
+[node name="Main" type="Node3D"]
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("BoxShape3D_fghij")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("BoxMesh_klmno")
+surface_material_override/0 = SubResource("StandardMaterial3D_pqrst")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 5, 0)
+shadow_enabled = true
+
+[node name="Mimo" parent="." instance=ExtResource("1_abcde")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 8)
+script = ExtResource("2_vwxyz")
+target = NodePath("../Mimo")
