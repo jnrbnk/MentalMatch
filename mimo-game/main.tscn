@@ -1,7 +1,8 @@
-[gd_scene load_steps=7 format=3 uid="uid://b1h8f1g2q4x6a"]
+[gd_scene load_steps=8 format=3 uid="uid://b1h8f1g2q4x6a"]
 
 [ext_resource type="PackedScene" uid="uid://c63c6q34j3u4x" path="res://mimo.tscn" id="1_abcde"]
 [ext_resource type="Script" path="res://camera_controller.gd" id="2_vwxyz"]
+[ext_resource type="PackedScene" uid="uid://dswk1v2w3x4y5" path="res://sword_enemy.tscn" id="3_pqrst"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_fghij"]
 size = Vector3(40, 1, 10)
@@ -35,3 +36,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 8)
 script = ExtResource("2_vwxyz")
 target = NodePath("../Mimo")
+
+[node name="SwordEnemy" parent="." instance=ExtResource("3_pqrst")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1, 0)

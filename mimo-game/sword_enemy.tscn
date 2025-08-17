@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://dswk1v2w3x4y5"]
+
+[ext_resource type="PackedScene" uid="uid://dkljf83h4i1s2" path="res://enemy.tscn" id="1_abcde"]
+
+[node name="SwordEnemy" instance=ExtResource("1_abcde")]
+ability_type = "Sword"

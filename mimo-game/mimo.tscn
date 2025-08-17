@@ -1,6 +1,7 @@
-[gd_scene load_steps=11 format=3 uid="uid://c63c6q34j3u4x"]
+[gd_scene load_steps=14 format=3 uid="uid://c63c6q34j3u4x"]
 
 [ext_resource type="Script" path="res://mimo.gd" id="1_d2h2x"]
+[ext_resource type="Script" path="res://ability_manager.gd" id="2_abcde"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_vgtf1"]
 radius = 0.5
@@ -10,13 +11,32 @@ height = 0.8
 radius = 0.5
 height = 1.0
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_absorb"]
+size = Vector3(1.5, 1, 1)
+
+[sub_resource type="Animation" id="Animation_absorb"]
+resource_name = "absorb"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Pivot/MeshInstance3D:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(1, 0.8, 1), Vector3(1.5, 0.4, 1), Vector3(1, 0.8, 1)]
+}
+
 [sub_resource type="Animation" id="Animation_float"]
 resource_name = "float"
 length = 0.5
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("MeshInstance3D:scale")
+tracks/0/path = NodePath("Pivot/MeshInstance3D:scale")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -33,7 +53,7 @@ loop_mode = 1
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("MeshInstance3D:scale")
+tracks/0/path = NodePath("Pivot/MeshInstance3D:scale")
 tracks/0/interp = 2
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -49,7 +69,7 @@ length = 0.4
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("MeshInstance3D:scale")
+tracks/0/path = NodePath("Pivot/MeshInstance3D:scale")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -66,7 +86,7 @@ loop_mode = 1
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("MeshInstance3D:scale")
+tracks/0/path = NodePath("Pivot/MeshInstance3D:scale")
 tracks/0/interp = 2
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -80,7 +100,7 @@ tracks/0/keys = {
 resource_name = "RESET"
 length = 0.001
 tracks/0/type = "value"
-tracks/0/path = NodePath("MeshInstance3D:scale")
+tracks/0/path = NodePath("Pivot/MeshInstance3D:scale")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -93,6 +113,7 @@ tracks/0/keys = {
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_main"]
 _data = {
 "RESET": SubResource("Animation_RESET"),
+"absorb": SubResource("Animation_absorb"),
 "float": SubResource("Animation_float"),
 "idle": SubResource("Animation_idle"),
 "jump": SubResource("Animation_jump"),
@@ -103,11 +124,6 @@ _data = {
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 script = ExtResource("1_d2h2x")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.8, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("SphereMesh_vgtf1")
-skeleton = NodePath("")
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("CapsuleShape3D_82jqs")
 
@@ -115,3 +131,21 @@ shape = SubResource("CapsuleShape3D_82jqs")
 libraries = {
 "": SubResource("AnimationLibrary_main")
 }
+
+[node name="AbilityManager" type="Node" parent="."]
+script = ExtResource("2_abcde")
+
+[node name="Pivot" type="Node3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Pivot"]
+transform = Transform3D(1, 0, 0, 0, 0.8, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("SphereMesh_vgtf1")
+skeleton = NodePath("")
+
+[node name="AbsorptionArea" type="Area3D" parent="Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0)
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Pivot/AbsorptionArea"]
+shape = SubResource("BoxShape3D_absorb")

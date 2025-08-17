@@ -1,0 +1,30 @@
+[gd_scene load_steps=7 format=3 uid="uid://dohq7c7a1x2v3"]
+
+[ext_resource type="Script" path="res://sword_ability.gd" id="1_abcde"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_hat"]
+top_radius = 0.3
+bottom_radius = 0.4
+height = 0.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hat"]
+albedo_color = Color(0.3, 0.3, 0.8, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sword"]
+size = Vector3(0.1, 0.5, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sword"]
+albedo_color = Color(0.8, 0.8, 0.8, 1)
+
+[node name="SwordAbility" type="Node3D"]
+script = ExtResource("1_abcde")
+
+[node name="Hat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("CylinderMesh_hat")
+surface_material_override/0 = SubResource("StandardMaterial3D_hat")
+
+[node name="Sword" type="MeshInstance3D" parent="Hat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+mesh = SubResource("BoxMesh_sword")
+surface_material_override/0 = SubResource("StandardMaterial3D_sword")
